@@ -554,15 +554,7 @@
       .spotlight-hero .brd-cta { width: 100px; height: 100px; font-size: 12px; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .brd-cta .brd-stone { animation: none; }
-      .brd-cta .brd-stone::before { transition: none; }
-      .word-inner, .hero-desc, .amt-controls, .spotlight-action, .qr-card {
-        transition: none !important;
-        opacity: 1 !important;
-        transform: none !important;
-      }
-    }
+    /* Interactive motion kept active regardless of Windows visual-effects toggle */
   </style>
 </head>
 <body>
@@ -703,7 +695,7 @@
       imgCharred.src = CHARRED_URI;
       imgBloom.src = BLOOM_URI;
 
-      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduced = false;
       let bloomLoaded = imgBloom.complete && imgBloom.naturalWidth > 0;
       imgBloom.addEventListener("load", function () {
         bloomLoaded = true;
@@ -812,13 +804,19 @@
         target.y = (clientY - r.top) / r.height;
       }
 
-      stage.addEventListener("pointermove", function (e) {
-        if (e.target && e.target.closest(".brd-cta, .qr-card, .amt-controls, .app-pills, .top-bar")) return;
+      window.addEventListener("pointermove", function (e) {
+        if (e.target && e.target.closest && e.target.closest(".brd-cta")) return;
         lead(e.clientX, e.clientY);
-      });
+      }, { passive: true });
 
-      stage.addEventListener("touchmove", function (e) {
-        if (e.target && e.target.closest(".brd-cta, .qr-card, .amt-controls, .app-pills")) return;
+      window.addEventListener("touchstart", function (e) {
+        if (e.target && e.target.closest && e.target.closest(".brd-cta, .amt-controls, .app-pills, .qr-card, .top-bar")) return;
+        const t = e.touches && e.touches[0];
+        if (t) lead(t.clientX, t.clientY);
+      }, { passive: true });
+
+      window.addEventListener("touchmove", function (e) {
+        if (e.target && e.target.closest && e.target.closest(".brd-cta, .qr-card")) return;
         const t = e.touches && e.touches[0];
         if (t) lead(t.clientX, t.clientY);
       }, { passive: true });
