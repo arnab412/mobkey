@@ -204,6 +204,16 @@ namespace MobKeyCompanion
                 tcpClient.NoDelay = true;
                 tcpClient.ReceiveTimeout = 0;
                 tcpClient.SendTimeout = 10000;
+                try
+                {
+                    tcpClient.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
+                    byte[] keepAlive = new byte[12];
+                    Buffer.BlockCopy(BitConverter.GetBytes((uint)1), 0, keepAlive, 0, 4);
+                    Buffer.BlockCopy(BitConverter.GetBytes((uint)5000), 0, keepAlive, 4, 4);
+                    Buffer.BlockCopy(BitConverter.GetBytes((uint)1500), 0, keepAlive, 8, 4);
+                    tcpClient.Client.IOControl(IOControlCode.KeepAliveValues, keepAlive, null);
+                }
+                catch { }
 
                 string remoteIp = "unknown";
                 string localIp = "127.0.0.1";
@@ -765,8 +775,28 @@ namespace MobKeyCompanion
 
                 int fragOpcode = -1;
                 MemoryStream fragStream = null;
+                var pingCts = new CancellationTokenSource();
+                var pingLoop = Task.Run(async () =>
+                {
+                    byte[] pingPayload = new byte[] { 0x4D, 0x4B };
+                    while (!pingCts.IsCancellationRequested && !_closed)
+                    {
+                        try
+                        {
+                            await Task.Delay(8000, pingCts.Token).ConfigureAwait(false);
+                            if (pingCts.IsCancellationRequested || _closed) break;
+                            await SendFrameAsync(0x09, pingPayload).ConfigureAwait(false);
+                        }
+                        catch
+                        {
+                            break;
+                        }
+                    }
+                });
 
-                while (!_closed)
+                try
+                {
+                    while (!_closed)
                 {
                     byte[] hdr = await _reader.ReadExactAsync(2).ConfigureAwait(false);
                     if (hdr == null) break;
@@ -894,9 +924,14 @@ namespace MobKeyCompanion
                     {
                         await HandleBinaryMessageAsync(payload).ConfigureAwait(false);
                     }
+                    }
                 }
-
-                if (fragStream != null) fragStream.Dispose();
+                finally
+                {
+                    pingCts.Cancel();
+                    pingCts.Dispose();
+                    if (fragStream != null) fragStream.Dispose();
+                }
             }
 
             private async Task HandleBinaryMessageAsync(byte[] data)

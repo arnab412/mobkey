@@ -167,6 +167,10 @@ class MobKeyApp {
     this._helloFallbackTimer = null;
     this._tokenAuthFallbackTimer = null;
     this._isAutoConnecting = false;
+    this._userDisconnected = false;
+    this._reconnectTimer = null;
+    this._reconnectAttempt = 0;
+    this._wasAuthedDrop = false;
     this.transport = null;
     this.authenticated = false;
     this.connecting = false;
@@ -389,6 +393,8 @@ class MobKeyApp {
       this.openConnectModal();
     });
     this.el.btnDrawerDisconnect.addEventListener('click', () => {
+      this._userDisconnected = true;
+      this._cancelReconnect();
       this.disconnect('Disconnected');
       this.closeSettings();
       this.openConnectModal();
@@ -398,6 +404,8 @@ class MobKeyApp {
       saveSettings(this.settings);
     });
     this.el.btnDrawerForgetTrust?.addEventListener('click', () => {
+      this._userDisconnected = true;
+      this._cancelReconnect();
       if (this._currentServerId && this._trustedServers[this._currentServerId]) {
         this._removeTrustedToken(this._currentServerId);
       } else {
@@ -460,6 +468,8 @@ class MobKeyApp {
     });
     this.el.btnVerifyPin.addEventListener('click', () => this._submitPin());
     this.el.btnCancelPin.addEventListener('click', () => {
+      this._userDisconnected = true;
+      this._cancelReconnect();
       this.disconnect('Cancelled');
       this._showTransportStep();
     });
@@ -514,6 +524,9 @@ class MobKeyApp {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         this._syncWakeLock();
+        if (!this.authenticated && !this.connecting && !this._userDisconnected && this._wasAuthedDrop) {
+          this._tryAutoConnectOnLaunch();
+        }
       }
     });
 
@@ -949,7 +962,17 @@ class MobKeyApp {
     }
   }
 
+  _cancelReconnect() {
+    if (this._reconnectTimer) {
+      clearTimeout(this._reconnectTimer);
+      this._reconnectTimer = null;
+    }
+    this._reconnectAttempt = 0;
+    this._wasAuthedDrop = false;
+  }
+
   _cancelAutoConnect() {
+    this._cancelReconnect();
     if (!this._isAutoConnecting) return;
     this.disconnect();
     this._syncTransportTabs();
@@ -967,7 +990,7 @@ class MobKeyApp {
     this._startConnect({ isAuto: true });
   }
 
-  async _startConnect({ isAuto = false } = {}) {
+  async _startConnect({ isAuto = false, isReconnect = false } = {}) {
     if (this.connecting) {
       if (this._isAutoConnecting && !isAuto) {
         this.disconnect();
@@ -975,6 +998,10 @@ class MobKeyApp {
         return;
       }
     }
+    if (!isReconnect) {
+      this._cancelReconnect();
+    }
+    this._userDisconnected = false;
     this._hideConnectError();
 
     const devName = this.el.deviceName.value.trim() || 'Phone';
@@ -1053,6 +1080,9 @@ class MobKeyApp {
       this._syncTransportTabs();
       this.el.btnConnect.disabled = false;
       this._updateConnectionUi();
+      if (isReconnect) {
+        this._scheduleReconnect();
+      }
     }
   }
 
@@ -1182,6 +1212,7 @@ class MobKeyApp {
     if (status === AUTH_STATUS.OK) {
       this._stopLockoutCountdown();
       this._isAutoConnecting = false;
+      this._cancelReconnect();
       this.authenticated = true;
       this._clearPinMemory();
       this.el.btnVerifyPin.disabled = false;
@@ -1259,9 +1290,49 @@ class MobKeyApp {
     }
   }
 
+  _scheduleReconnect() {
+    const delays = [600, 1500, 3000, 5000];
+    if (this._reconnectAttempt >= delays.length) {
+      this._wasAuthedDrop = false;
+      this._reconnectAttempt = 0;
+      this.openConnectModal();
+      this._showTransportStep();
+      const hint = this.selectedTransportId === 'btpan'
+        ? 'Bluetooth PAN disconnected. Keep Android Bluetooth Tethering ON & PC PAN connected, then tap Connect.'
+        : 'Connection lost. Tap Connect to retry.';
+      this._showConnectError(hint, 'warn');
+      return;
+    }
+    const waitMs = delays[this._reconnectAttempt++];
+    this._updateConnectionUi();
+    this._reconnectTimer = setTimeout(() => {
+      this._reconnectTimer = null;
+      if (!this.authenticated && !this.connecting && !this._userDisconnected) {
+        this._startConnect({ isAuto: true, isReconnect: true });
+      }
+    }, waitMs);
+  }
+
   _onTransportClose(info) {
     const wasAuthed = this.authenticated;
     this.disconnect();
+
+    const canSilentReconnect = Boolean(
+      wasAuthed &&
+      !this._kickedNotice &&
+      !this._userDisconnected &&
+      this.settings.autoConnect &&
+      (this.selectedTransportId === 'ws' || this.selectedTransportId === 'btpan') &&
+      this._hasAnyTrustedServer()
+    );
+
+    if (canSilentReconnect) {
+      this._wasAuthedDrop = true;
+      this._reconnectAttempt = 0;
+      this._scheduleReconnect();
+      return;
+    }
+
     this.openConnectModal();
     this._showTransportStep();
     if (this._kickedNotice) {
@@ -1318,7 +1389,8 @@ class MobKeyApp {
       this.transport.sendPing(seq);
     };
     sendOne();
-    this._pingInterval = setInterval(sendOne, 2500);
+    const intervalMs = this.selectedTransportId === 'btpan' ? 1500 : 2000;
+    this._pingInterval = setInterval(sendOne, intervalMs);
   }
 
   _stopPingLoop() {
@@ -1357,8 +1429,8 @@ class MobKeyApp {
       let label = 'Connecting...';
       if (this.transport?.isConnected()) {
         label = (this._awaitingServerHello || this._triedTokenAuth) ? 'Signing in...' : 'PIN Required';
-      } else if (this._isAutoConnecting) {
-        label = 'Auto-connecting...';
+      } else if (this._isAutoConnecting || this._reconnectTimer) {
+        label = this._reconnectTimer ? 'Reconnecting...' : 'Auto-connecting...';
       }
       this.el.statusText.textContent = label;
       this.el.drawerConnInfo.textContent = label;

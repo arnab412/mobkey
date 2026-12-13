@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mobkey-cache-v11';
+const CACHE_NAME = 'mobkey-cache-v12';
 
 const ASSETS = [
   './',
