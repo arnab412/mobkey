@@ -8,6 +8,7 @@
 [![Platform](https://img.shields.io/badge/Host%20PC-Windows%2010%20%2F%2011-0284c7?style=for-the-badge&logo=windows)](https://github.com/arnab412/mobkey)
 [![Mobile](https://img.shields.io/badge/Mobile%20Client-Android%20Chrome%20PWA-10b981?style=for-the-badge&logo=android)](https://github.com/arnab412/mobkey)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-8b5cf6?style=for-the-badge)](CONTRIBUTING.md)
+[![Donate via UPI](https://img.shields.io/badge/Donate-UPI%20(GPay%20%7C%20PhonePe%20%7C%20Paytm)-10b981?style=for-the-badge)](https://arnab412.github.io/mobkey/donate.html)
 [![Sponsor](https://img.shields.io/badge/Sponsor-MobKey-ec4899?style=for-the-badge&logo=githubsponsors)](#support--donate)
 [![License: MIT](https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge)](LICENSE)
 
@@ -160,7 +161,8 @@ MobKey is **100% open source** and contributions or long-term collaborations are
 If MobKey saves you from buying a separate wireless keyboard/mouse or makes controlling your PC from your couch or presentation desk effortless:
 
 - **Give MobKey a GitHub Star ⭐** — it helps others discover this free open-source Windows touchpad & keyboard tool.
-- **Sponsor / Donate**: Use the **Sponsor** button at the top of the repository ([`.github/FUNDING.yml`](.github/FUNDING.yml)) or check [**GitHub Sponsors (`@arnab412`)**](https://github.com/sponsors/arnab412) to support ongoing development, new platform ports, and maintenance.
+- **1-Click UPI Donation (India — GPay / PhonePe / Paytm / Jupiter / BHIM)**: [**Click here to Donate via UPI App or Scan QR**](https://arnab412.github.io/mobkey/donate.html) *(opens your installed UPI app directly on mobile or displays a live QR code on desktop)*.
+- **GitHub Sponsors**: Use the **Sponsor** button at the top of the repository ([`.github/FUNDING.yml`](.github/FUNDING.yml)) or visit [**GitHub Sponsors (`@arnab412`)**](https://github.com/sponsors/arnab412).
 
 ---
 
