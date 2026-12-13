@@ -1,0 +1,8 @@
+# GitHub Sponsor button configuration
+# Once you enroll in GitHub Sponsors (https://github.com/sponsors), this links directly to your profile.
+# To add Buy Me a Coffee, Ko-fi, PayPal, or a UPI/payment page, uncomment and replace below:
+
+github: [arnab412]
+# buy_me_a_coffee: your_username
+# ko_fi: your_username
+# custom: ["https://your-donation-or-upi-page.example"]

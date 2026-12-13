@@ -1,0 +1,28 @@
+name: Collaboration / Pull Request Idea
+description: Want to collaborate on Linux/macOS host ports, iOS support, UI design, or new features? Start here!
+title: "[Collab]: "
+labels: ["help wanted", "collaboration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome! We love collaborating with contributors across C#, .NET, Web/PWA, Bluetooth, and cross-platform desktop engineering.
+  - type: dropdown
+    id: track
+    attributes:
+      label: Collaboration Area
+      options:
+        - Cross-Platform Host (Linux / macOS companion port)
+        - Mobile UI / PWA / iOS Safari Support
+        - Windows SendInput / Gaming / Precision Touchpad
+        - Bluetooth BLE / PAN Networking
+        - Localization / Docs / Design
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your Idea or Plan
+      placeholder: "Share what you'd like to build or maintain together..."
+    validations:
+      required: true

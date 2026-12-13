@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Collaborate & Contributor Guide
+    url: https://github.com/arnab412/mobkey/blob/main/CONTRIBUTING.md
+    about: Read how to build, test, and collaborate on MobKey
+  - name: Download Latest Release (MobKey.exe)
+    url: https://github.com/arnab412/mobkey/releases/latest
+    about: Grab the newest portable Windows executable before reporting a bug

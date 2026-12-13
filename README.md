@@ -7,7 +7,8 @@
 [![Release](https://img.shields.io/github/v/release/arnab412/mobkey?style=for-the-badge&color=38bdf8&label=Download%20MobKey.exe)](https://github.com/arnab412/mobkey/releases/latest)
 [![Platform](https://img.shields.io/badge/Host%20PC-Windows%2010%20%2F%2011-0284c7?style=for-the-badge&logo=windows)](https://github.com/arnab412/mobkey)
 [![Mobile](https://img.shields.io/badge/Mobile%20Client-Android%20Chrome%20PWA-10b981?style=for-the-badge&logo=android)](https://github.com/arnab412/mobkey)
-[![Zero Dependencies](https://img.shields.io/badge/Runtime%20Dependencies-Zero%20(Single%20EXE)-0ea5e9?style=for-the-badge)](https://github.com/arnab412/mobkey/releases/latest)
+[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-8b5cf6?style=for-the-badge)](CONTRIBUTING.md)
+[![Sponsor](https://img.shields.io/badge/Sponsor-MobKey-ec4899?style=for-the-badge&logo=githubsponsors)](#support--donate)
 [![License: MIT](https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge)](LICENSE)
 
 *Turn your Android phone into an encrypted wireless touchpad, mouse, and multifunction PC keyboard for Windows — over Wi-Fi or Bluetooth — inside a single portable `MobKey.exe`.*
@@ -142,6 +143,33 @@ mobkey/
 
 ---
 
+## Collaborate & Contribute
+
+MobKey is **100% open source** and contributions or long-term collaborations are welcome! Whether you build **Windows C# / `.NET` utilities**, **mobile web PWAs**, **Bluetooth networking**, or **UI/UX improvements**, you can help grow MobKey:
+
+- **Cross-Platform Ports**: Linux (`uinput` / Wayland / X11) or macOS (`CGEvent`) host companions, and iOS Safari PWA refinements.
+- **New Gestures & Shortcuts**: 3-finger window gestures, custom macro keys, or localization.
+- **How to Start**:
+  1. Read the [**Contributing & Build Guide**](CONTRIBUTING.md) (`build.ps1` + `--self-test`).
+  2. Open a [**Collaboration / Feature Issue**](https://github.com/arnab412/mobkey/issues/new/choose) or submit a Pull Request!
+
+---
+
+## Support & Donate
+
+If MobKey saves you from buying a separate wireless keyboard/mouse or makes controlling your PC from your couch or presentation desk effortless:
+
+- **Give MobKey a GitHub Star ⭐** — it helps others discover this free open-source Windows touchpad & keyboard tool.
+- **Sponsor / Donate**: Use the **Sponsor** button at the top of the repository ([`.github/FUNDING.yml`](.github/FUNDING.yml)) or check [**GitHub Sponsors (`@arnab412`)**](https://github.com/sponsors/arnab412) to support ongoing development, new platform ports, and maintenance.
+
+---
+
+## Keywords & Use Cases
+
+> **Common Searches**: wireless touchpad for Windows 10/11 · use Android phone as PC mouse and keyboard · Wi-Fi remote trackpad · Bluetooth wireless mouse app without Play Store · portable single EXE Windows remote input · open-source Remote Mouse / Unified Remote alternative · low-latency sub-frame cursor smoothing · PWA wireless numpad and media controller for Windows.
+
+---
+
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). Please also follow our [Code of Conduct](CODE_OF_CONDUCT.md) when participating in issues and pull requests.

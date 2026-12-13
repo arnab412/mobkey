@@ -1,0 +1,22 @@
+name: Feature Request
+description: Suggest a new gesture, shortcut layout, or improvement for MobKey
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like MobKey to do?
+      placeholder: "Describe the feature, gesture, or workflow improvement..."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component Area
+      options:
+        - Mobile Touchpad & Gestures
+        - Mobile Keyboard & Multifunction Keys
+        - Windows Companion & Tray App
+        - Wi-Fi / Bluetooth Connectivity
+        - Documentation / Setup
