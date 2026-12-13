@@ -724,7 +724,7 @@ export default SpotlightRevealHero;
 import { SpotlightRevealHero } from "@/components/ui/spotlight-reveal-hero";
 
 export default function Demo() {
-  return <SpotlightRevealHero ctaHref="https://arnab412.github.io/mobkey/donate.html" />;
+  return <SpotlightRevealHero ctaHref="#donate" />;
 }
 ```
 
