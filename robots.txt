@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /donate.html
+
+Sitemap: https://arnab412.github.io/mobkey/sitemap.xml
