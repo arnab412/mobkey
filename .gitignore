@@ -1,0 +1,21 @@
+# Runtime TLS certificates, private keys & trusted-device stores (NEVER commit)
+certs/
+*.pfx
+*.crt
+*.cer
+*.pem
+*.key
+san-state.txt
+trusted-devices.json
+
+# Compiled binaries (distributed via GitHub Releases)
+MobKey.exe
+MobKeyCompanion.exe
+*.exe
+*.pdb
+
+# Logs & temp artifacts
+*.log
+.DS_Store
+Thumbs.db
+node_modules/

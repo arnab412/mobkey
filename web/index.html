@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#050811">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>MobKey — Touchpad &amp; Keyboard</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/css/app.css">
+  <script>
+    window.__mobkeyInstallPrompt = null;
+    window.__mobkeyAppInstalled = false;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__mobkeyInstallPrompt = e;
+    });
+    window.addEventListener('appinstalled', function () {
+      window.__mobkeyInstallPrompt = null;
+      window.__mobkeyAppInstalled = true;
+    });
+  </script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button type="button" class="status-pill" id="btn-status-pill" aria-label="Connection status">
+        <span class="status-dot" id="status-dot"></span>
+        <span class="status-label" id="status-text">Disconnected</span>
+      </button>
+
+      <div class="top-actions">
+        <span class="ping-badge" id="ping-badge" title="Round-trip latency">-- ms</span>
+        <button type="button" class="icon-btn" id="btn-install-shortcut" title="Add Home Screen Shortcut" aria-label="Add Home Screen Shortcut">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="M7 10l5 5 5-5"/>
+            <path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-wakelock" title="Keep screen awake" aria-pressed="false" aria-label="Toggle Wake Lock">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn active" id="btn-toggle-kb" title="Toggle Keyboard" aria-pressed="true" aria-label="Toggle Keyboard Panel">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-settings" title="Settings" aria-label="Open Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace (Keyboard Top, Touchpad Bottom in Portrait; Side-by-Side in Landscape) -->
+    <main class="workspace" id="workspace">
+      <!-- Keyboard & Multifunction Keys Dock -->
+      <section class="keyboard-dock" id="keyboard-dock" aria-label="Keyboard controls">
+        <!-- Sticky Modifiers & System Utility Bar -->
+        <div class="mod-util-row">
+          <div class="mod-group" role="group" aria-label="Sticky modifiers">
+            <button type="button" class="key-btn mod-btn" data-mod="1" aria-pressed="false">Ctrl<span class="mod-dot"></span></button>
+            <button type="button" class="key-btn mod-btn" data-mod="2" aria-pressed="false">Alt<span class="mod-dot"></span></button>
+            <button type="button" class="key-btn mod-btn" data-mod="4" aria-pressed="false">Shift<span class="mod-dot"></span></button>
+            <button type="button" class="key-btn mod-btn" data-mod="8" aria-pressed="false">Win<span class="mod-dot"></span></button>
+          </div>
+          <div class="util-group" role="group" aria-label="System keys">
+            <button type="button" class="key-btn key-warn" data-vk="0x1B">Esc</button>
+            <button type="button" class="key-btn key-muted" data-vk="0x09">Tab</button>
+            <button type="button" class="key-btn key-danger" data-vk="0x2E">Del</button>
+          </div>
+        </div>
+
+        <!-- Soft Keyboard Input Strip -->
+        <div class="soft-kb-strip">
+          <textarea
+            id="kb-input"
+            class="kb-input"
+            rows="1"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="on"
+            spellcheck="false"
+            enterkeyhint="send"
+            placeholder="Tap here for mobile keyboard..."
+            aria-label="Mobile keyboard input"
+          > </textarea>
+          <button type="button" class="key-btn key-muted kb-action-btn" id="btn-kb-bksp" title="Backspace" aria-label="Backspace">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/>
+              <path d="M17 9l-5 6M12 9l5 6"/>
+            </svg>
+          </button>
+          <button type="button" class="key-btn kb-action-btn key-accent" id="btn-kb-enter" title="Enter" aria-label="Enter">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 10 4 15 9 20"/>
+              <path d="M20 4v7a4 4 0 0 1-4 4H4"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Sub-view Switcher -->
+        <div class="kb-tabs" role="tablist" aria-label="Keyboard views">
+          <button type="button" class="kb-tab active" data-tab="nav" role="tab" aria-selected="true">Nav</button>
+          <button type="button" class="kb-tab" data-tab="media" role="tab" aria-selected="false">Multi</button>
+          <button type="button" class="kb-tab" data-tab="fn" role="tab" aria-selected="false">F1–F12</button>
+          <button type="button" class="kb-tab" data-tab="numpad" role="tab" aria-selected="false">123</button>
+        </div>
+
+        <!-- Sub-view: Navigation & Arrows -->
+        <div class="kb-view active" id="kb-view-nav" role="tabpanel">
+          <div class="nav-layout">
+            <div class="nav-keys">
+              <button type="button" class="key-btn" data-vk="0x24">Home</button>
+              <button type="button" class="key-btn" data-vk="0x21">PgUp</button>
+              <button type="button" class="key-btn" data-vk="0x2D">Ins</button>
+              <button type="button" class="key-btn" data-vk="0x23">End</button>
+              <button type="button" class="key-btn" data-vk="0x22">PgDn</button>
+              <button type="button" class="key-btn" data-vk="0x2C">PrtSc</button>
+              <button type="button" class="key-btn key-muted" data-vk="0x5B">Start</button>
+              <button type="button" class="key-btn key-muted" data-vk="0x5D">Menu</button>
+              <button type="button" class="key-btn key-space" data-vk="0x20">Space</button>
+            </div>
+
+            <div class="arrow-pad">
+              <div class="arrow-spacer"></div>
+              <button type="button" class="key-btn key-arrow" data-vk="0x26" data-repeat="1" aria-label="Up Arrow">&uarr;</button>
+              <div class="arrow-spacer"></div>
+              <button type="button" class="key-btn key-arrow" data-vk="0x25" data-repeat="1" aria-label="Left Arrow">&larr;</button>
+              <button type="button" class="key-btn key-arrow" data-vk="0x28" data-repeat="1" aria-label="Down Arrow">&darr;</button>
+              <button type="button" class="key-btn key-arrow" data-vk="0x27" data-repeat="1" aria-label="Right Arrow">&rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view: Multifunction Deck (Side-by-Side Horizontal Strips — No Vertical Scroll) -->
+        <div class="kb-view" id="kb-view-media" role="tabpanel" hidden>
+          <div class="multi-row-card">
+            <div class="multi-card-label">Media &amp; Audio</div>
+            <div class="multi-strip-7">
+              <button type="button" class="key-btn media-btn key-warn" data-special="1" title="Mute">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+                <span>Mute</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="2" title="Volume Down">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+                <span>Vol-</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="3" title="Volume Up">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+                <span>Vol+</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="5" title="Previous Track">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                <span>Prev</span>
+              </button>
+              <button type="button" class="key-btn media-btn key-accent" data-special="4" title="Play / Pause">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 14 12 5 20 5 4"/><line x1="17" y1="5" x2="17" y2="19"/><line x1="20" y1="5" x2="20" y2="19"/></svg>
+                <span>Play</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="6" title="Next Track">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                <span>Next</span>
+              </button>
+              <button type="button" class="key-btn media-btn key-muted" data-special="7" title="Stop">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+                <span>Stop</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="multi-row-card">
+            <div class="multi-card-label">Windows &amp; Browser</div>
+            <div class="multi-strip-7">
+              <button type="button" class="key-btn media-btn" data-special="8" title="Task View">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg>
+                <span>Tasks</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="9" title="Show Desktop">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 20h8M12 17v3"/></svg>
+                <span>Desk</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="10" title="Switch Window (Alt+Tab)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>
+                <span>AltTab</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="13" title="Screenshot Snip">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                <span>Snip</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="14" title="Browser Back">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                <span>Back</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="16" title="Browser Home">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+                <span>Home</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-special="15" title="Browser Forward">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                <span>Fwd</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="multi-row-card">
+            <div class="multi-card-label">Editing &amp; Action</div>
+            <div class="multi-strip-6">
+              <button type="button" class="key-btn media-btn" data-vk="0x5A" data-mods="1" title="Undo (Ctrl+Z)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-2"/></svg>
+                <span>Undo</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-vk="0x58" data-mods="1" title="Cut (Ctrl+X)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>
+                <span>Cut</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-vk="0x43" data-mods="1" title="Copy (Ctrl+C)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy</span>
+              </button>
+              <button type="button" class="key-btn media-btn key-accent" data-vk="0x56" data-mods="1" title="Paste (Ctrl+V)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+                <span>Paste</span>
+              </button>
+              <button type="button" class="key-btn media-btn" data-vk="0x41" data-mods="1" title="Select All (Ctrl+A)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12l3 3 5-6"/></svg>
+                <span>All</span>
+              </button>
+              <button type="button" class="key-btn media-btn key-danger" data-special="11" title="Close Window (Alt+F4)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <span>Alt+F4</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view: Function Keys F1-F12 -->
+        <div class="kb-view" id="kb-view-fn" role="tabpanel" hidden>
+          <div class="fn-grid" id="fn-grid">
+            <button type="button" class="key-btn key-fn" data-vk="0x70">F1</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x71">F2</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x72">F3</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x73">F4</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x74">F5</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x75">F6</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x76">F7</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x77">F8</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x78">F9</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x79">F10</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x7A">F11</button>
+            <button type="button" class="key-btn key-fn" data-vk="0x7B">F12</button>
+          </div>
+        </div>
+
+        <!-- Sub-view: Numpad (4-Row Side-by-Side: Digits Left | Operators Right) -->
+        <div class="kb-view" id="kb-view-numpad" role="tabpanel" hidden>
+          <div class="numpad-side-grid">
+            <button type="button" class="key-btn" data-vk="0x67">7</button>
+            <button type="button" class="key-btn" data-vk="0x68">8</button>
+            <button type="button" class="key-btn" data-vk="0x69">9</button>
+            <button type="button" class="key-btn key-muted" data-vk="0x6F">/</button>
+            <button type="button" class="key-btn key-muted" data-vk="0x08" data-repeat="1" aria-label="Backspace">&#9003;</button>
+
+            <button type="button" class="key-btn" data-vk="0x64">4</button>
+            <button type="button" class="key-btn" data-vk="0x65">5</button>
+            <button type="button" class="key-btn" data-vk="0x66">6</button>
+            <button type="button" class="key-btn key-muted" data-vk="0x6A">*</button>
+            <button type="button" class="key-btn key-muted" data-vk="0x90">Num</button>
+
+            <button type="button" class="key-btn" data-vk="0x61">1</button>
+            <button type="button" class="key-btn" data-vk="0x62">2</button>
+            <button type="button" class="key-btn" data-vk="0x63">3</button>
+            <button type="button" class="key-btn key-muted" data-vk="0x6D">-</button>
+            <button type="button" class="key-btn key-muted" data-vk="0x6B">+</button>
+
+            <button type="button" class="key-btn num-zero" data-vk="0x60">0</button>
+            <button type="button" class="key-btn" data-vk="0x6E">.</button>
+            <button type="button" class="key-btn key-accent num-enter-wide" data-vk="0x0D">Enter</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trackpad & Physical Mouse Buttons (Bottom Ergonomic Deck) -->
+      <section class="trackpad-section" aria-label="Touchpad">
+        <div class="trackpad-surface" id="trackpad-surface" role="application" aria-label="Trackpad area">
+          <div class="trackpad-grid" aria-hidden="true"></div>
+          <div class="touch-ripple" id="touch-ripple" aria-hidden="true"></div>
+          <div class="trackpad-badge" id="drag-badge" hidden>DRAGGING</div>
+          <div class="trackpad-hint" id="trackpad-hint">
+            1F Move &middot; Tap Click &middot; Double-Tap Hold Drag &middot; 2F Scroll / Tap Right-Click &middot; Pinch Zoom
+          </div>
+          <div class="trackpad-locked-banner" id="locked-banner">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-banner-connect">Connect to PC</button>
+          </div>
+        </div>
+
+        <div class="mouse-buttons" role="group" aria-label="Mouse buttons">
+          <button type="button" class="mouse-btn" id="btn-mouse-left" data-btn="0">Left</button>
+          <button type="button" class="mouse-btn mouse-btn-mid" id="btn-mouse-mid" data-btn="2">Mid</button>
+          <button type="button" class="mouse-btn" id="btn-mouse-right" data-btn="1">Right</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Connect & PIN Modal -->
+  <div class="modal-backdrop" id="connect-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-brand">
+          <img src="/icon.svg" alt="" width="28" height="28">
+          <div>
+            <h1 id="modal-title">Connect to PC</h1>
+            <p class="modal-sub">MobKey Encrypted Remote Input</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-modal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <!-- Step 1: Choose Transport -->
+      <div id="connect-step-transport">
+        <div class="segmented segmented-3" role="tablist" aria-label="Connection transport">
+          <button type="button" class="seg-btn active" id="tab-transport-ws" data-transport="ws" role="tab" aria-selected="true">
+            Wi-Fi
+          </button>
+          <button type="button" class="seg-btn" id="tab-transport-btpan" data-transport="btpan" role="tab" aria-selected="false">
+            Bluetooth PAN
+          </button>
+          <button type="button" class="seg-btn" id="tab-transport-ble" data-transport="ble" role="tab" aria-selected="false">
+            BLE Direct
+          </button>
+        </div>
+
+        <div id="panel-ws" class="transport-panel">
+          <label class="field-label" for="ws-endpoint">PC Wi-Fi Address (host:port)</label>
+          <input
+            id="ws-endpoint"
+            class="text-input mono"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="192.168.1.50:8443"
+          >
+          <div class="ip-chips" id="ws-ip-chips" hidden></div>
+          <p class="field-hint">
+            Uses encrypted <code>wss://</code> over Wi-Fi.
+            First time? <a href="#" id="link-open-setup" class="inline-link">Trust Root CA (:8440/setup)</a>
+          </p>
+        </div>
+
+        <div id="panel-btpan" class="transport-panel" hidden>
+          <label class="field-label" for="btpan-endpoint">PC Bluetooth PAN Address (host:port)</label>
+          <input
+            id="btpan-endpoint"
+            class="text-input mono"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="192.168.44.x:8443"
+          >
+          <div class="ip-chips" id="btpan-ip-chips" hidden></div>
+          <div class="ble-info-box">
+            <strong>Works with Windows Bluetooth PAN (even with Wi-Fi off):</strong><br>
+            1. Turn on <strong>Bluetooth tethering</strong> in Android Hotspot settings.<br>
+            2. On Windows, connect to phone via <strong>Join a Personal Area Network &rarr; Access point</strong> (click <em>BT PAN</em> in MobKey Companion).<br>
+            3. Enter the <strong>Bluetooth PAN IP</strong> shown in MobKey Companion (if blocked, click <em>Allow (Admin)</em> under Firewall).
+          </div>
+        </div>
+
+        <div id="panel-ble" class="transport-panel" hidden>
+          <div class="ble-info-box" id="ble-support-msg">
+            Direct Web Bluetooth GATT works only if your PC Bluetooth adapter supports the <strong>BLE Peripheral</strong> role.
+            If no device appears when scanning, switch to the <strong>Bluetooth PAN</strong> tab instead.
+          </div>
+        </div>
+
+        <label class="field-label" for="device-name">Device Name (shown on PC)</label>
+        <input
+          id="device-name"
+          class="text-input"
+          type="text"
+          maxlength="24"
+          autocomplete="off"
+          placeholder="My Phone"
+        >
+
+        <div class="modal-msg error" id="connect-error" hidden></div>
+
+        <button type="button" class="btn btn-primary btn-block" id="btn-connect">
+          Connect
+        </button>
+
+        <button type="button" class="btn btn-secondary btn-block btn-sm modal-shortcut-btn" id="btn-modal-shortcut">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="M7 10l5 5 5-5"/>
+            <path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <span>Create Home Screen Shortcut</span>
+        </button>
+      </div>
+
+      <!-- Step 2: Mandatory 6-Digit PIN -->
+      <div id="connect-step-pin" hidden>
+        <p class="pin-prompt-label" id="pin-prompt-label">
+          Enter the 6-digit PIN shown on your PC Companion window:
+        </p>
+
+        <input
+          id="pin-input"
+          class="pin-input mono"
+          type="tel"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="6"
+          autocomplete="off"
+          placeholder="000000"
+          aria-label="6-digit session PIN"
+        >
+
+        <div class="modal-msg" id="pin-status" hidden></div>
+
+        <label class="toggle-row pin-remember-row">
+          <span>Trust this device (skip PIN next time)</span>
+          <input type="checkbox" id="chk-remember-device" checked>
+        </label>
+
+        <div class="pin-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-pin">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-verify-pin">Unlock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Drawer -->
+  <div class="drawer-backdrop" id="settings-backdrop" hidden></div>
+  <aside class="drawer" id="settings-drawer" aria-label="Settings" hidden>
+    <div class="drawer-header">
+      <h2>Settings</h2>
+      <button type="button" class="icon-btn" id="btn-close-settings" aria-label="Close settings">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-group">
+        <div class="drawer-group-title">Connection</div>
+        <div class="drawer-info-row">
+          <span>Status</span>
+          <strong id="drawer-conn-info">Disconnected</strong>
+        </div>
+        <div class="drawer-info-row">
+          <span>Device Trust</span>
+          <strong id="drawer-trust-info">Not saved</strong>
+        </div>
+        <div class="drawer-btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-drawer-connect">Switch / Reconnect</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-drawer-disconnect" disabled>Disconnect</button>
+        </div>
+        <label class="toggle-row">
+          <span>Auto-connect on launch</span>
+          <input type="checkbox" id="set-auto-connect" checked>
+        </label>
+        <button type="button" class="btn btn-secondary btn-block btn-sm drawer-forget-btn" id="btn-drawer-forget-trust" hidden>
+          Forget Saved PC Trust
+        </button>
+      </div>
+
+      <div class="drawer-group">
+        <div class="drawer-group-title">Trackpad</div>
+
+        <label class="slider-row" for="set-sensitivity">
+          <span>Pointer Sensitivity</span>
+          <span class="slider-val" id="val-sensitivity">1.3x</span>
+        </label>
+        <input type="range" id="set-sensitivity" min="0.4" max="3.0" step="0.1" value="1.3">
+
+        <label class="slider-row" for="set-accel">
+          <span>Pointer Acceleration</span>
+          <span class="slider-val" id="val-accel">0.7</span>
+        </label>
+        <input type="range" id="set-accel" min="0.0" max="1.5" step="0.1" value="0.7">
+
+        <label class="slider-row" for="set-smoothing">
+          <span>Pointer Smoothing</span>
+          <span class="slider-val" id="val-smoothing">55%</span>
+        </label>
+        <input type="range" id="set-smoothing" min="0" max="100" step="1" value="55">
+
+        <label class="slider-row" for="set-scroll-speed">
+          <span>Scroll Speed</span>
+          <span class="slider-val" id="val-scroll-speed">1.2x</span>
+        </label>
+        <input type="range" id="set-scroll-speed" min="0.4" max="3.0" step="0.1" value="1.2">
+
+        <label class="toggle-row">
+          <span>Natural Scrolling</span>
+          <input type="checkbox" id="set-natural-scroll" checked>
+        </label>
+
+        <label class="toggle-row">
+          <span>Inertial Scrolling</span>
+          <input type="checkbox" id="set-inertial-scroll" checked>
+        </label>
+
+        <label class="toggle-row">
+          <span>Tap to Click &amp; Tap-Drag</span>
+          <input type="checkbox" id="set-tap-click" checked>
+        </label>
+      </div>
+
+      <div class="drawer-group">
+        <div class="drawer-group-title">Feedback &amp; Power</div>
+        <label class="toggle-row">
+          <span>Haptic Vibration</span>
+          <input type="checkbox" id="set-haptics" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Keep Screen Awake (Wake Lock)</span>
+          <input type="checkbox" id="set-wakelock" checked>
+        </label>
+      </div>
+
+      <div class="drawer-group">
+        <div class="drawer-group-title">Home Screen Shortcut</div>
+        <p class="drawer-note" id="shortcut-status-text">
+          Tap below for Chrome (⋮ → Add to home screen) instructions
+        </p>
+        <button type="button" class="btn btn-secondary btn-block btn-sm" id="btn-drawer-shortcut">
+          Create Home Screen Shortcut
+        </button>
+      </div>
+
+      <div class="drawer-group">
+        <div class="drawer-group-title">Certificate Setup</div>
+        <p class="drawer-note">
+          If Wi-Fi TLS fails on a new PC, install the MobKey Root CA over HTTP port 8440.
+        </p>
+        <a class="btn btn-secondary btn-block btn-sm" id="btn-drawer-setup" href="#" target="_blank" rel="noopener">
+          Open CA Setup Page (:8440/setup)
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Home Screen Shortcut / Install Guide Modal -->
+  <div class="modal-backdrop shortcut-modal-backdrop" id="shortcut-modal" role="dialog" aria-modal="true" aria-labelledby="shortcut-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-brand">
+          <img src="/icon.svg" alt="" width="28" height="28">
+          <div>
+            <h1 id="shortcut-modal-title">Add to Home Screen</h1>
+            <p class="modal-sub">Launch MobKey like a native app</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-shortcut-modal" aria-label="Close shortcut guide">&times;</button>
+      </div>
+
+      <div class="modal-msg" id="shortcut-diag-msg" hidden></div>
+
+      <button type="button" class="btn btn-primary btn-block" id="btn-shortcut-install-now" hidden>
+        Install App / Shortcut Now
+      </button>
+
+      <div class="shortcut-steps">
+        <div class="shortcut-step">
+          <span class="shortcut-step-num">1</span>
+          <div class="shortcut-step-body">
+            <strong>Open Chrome Menu</strong>
+            <p>Tap the <strong>&#8942;</strong> menu button in the top-right corner of Android Chrome.</p>
+          </div>
+        </div>
+        <div class="shortcut-step">
+          <span class="shortcut-step-num">2</span>
+          <div class="shortcut-step-body">
+            <strong>Choose &ldquo;Create shortcut&rdquo;</strong>
+            <p>Tap <strong>Add to home screen</strong> &rarr; select <strong>Create shortcut</strong> (reliable on local Wi-Fi IPs; if <em>Install app</em> does not add an icon, always use <em>Create shortcut</em>).</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="field-hint shortcut-ca-note">
+        Xiaomi / Redmi / Oppo / Vivo: if no icon appears, allow <strong>Home screen shortcuts</strong> permission for Chrome in Android Settings.
+        Root CA setup: <a href="#" id="link-shortcut-setup" class="inline-link" target="_blank" rel="noopener">:8440/setup</a>.
+      </p>
+
+      <button type="button" class="btn btn-secondary btn-block" id="btn-shortcut-dismiss">Close</button>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

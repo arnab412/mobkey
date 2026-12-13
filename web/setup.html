@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050811">
+  <title>MobKey Setup — Trust Local Certificate</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-elevated: #0c1322;
+      --card: rgba(12, 19, 34, 0.88);
+      --surface: #152036;
+      --surface-hover: #1b2944;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --green: #34d399;
+      --amber: #fbbf24;
+    }
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.12), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(34px, env(safe-area-inset-bottom));
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: linear-gradient(180deg, rgba(21, 32, 54, 0.96) 0%, rgba(12, 19, 34, 0.96) 100%);
+      border: 1px solid var(--border-strong);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 8px 20px rgba(0, 0, 0, 0.45);
+      display: grid;
+      place-items: center;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 12px 28px rgba(0, 0, 0, 0.38);
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+    p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.98rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn svg {
+      flex-shrink: 0;
+    }
+    .btn:active {
+      transform: translateY(1px) scale(0.988);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #0ea5e9 0%, var(--accent-strong) 100%);
+      color: #ffffff;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%);
+    }
+    .btn-success {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .btn-success:hover {
+      background: linear-gradient(180deg, #34d399 0%, #047857 100%);
+    }
+    ol.steps {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+    ol.steps li {
+      margin-bottom: 10px;
+    }
+    ol.steps strong {
+      color: var(--text);
+    }
+    .tip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      color: #fde68a;
+      font-size: 0.84rem;
+    }
+    .tip-info {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.24);
+      color: #bae6fd;
+    }
+    .host-row {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .host-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    .host-input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    }
+    .chip:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .chip:active {
+      transform: scale(0.97);
+    }
+    .chip.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .url-preview {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+    .meta-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    code {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.84em;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 512 512">
+          <rect x="64" y="76" width="384" height="360" rx="52" fill="#0c1322" stroke="#38bdf8" stroke-width="24"/>
+          <line x1="76" y1="340" x2="436" y2="340" stroke="#475569" stroke-width="14"/>
+          <line x1="256" y1="340" x2="256" y2="424" stroke="#475569" stroke-width="14"/>
+          <path d="M226 184 L226 294 L258 266 L282 312 L304 300 L280 256 L320 256 Z" fill="#f8fafc"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MobKey First-Time Setup</h1>
+        <p>Trust your PC's local HTTPS certificate on Android</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <span class="step-badge">Step 1 — Download CA</span>
+      <h2>Download MobKey Local Root CA</h2>
+      <p>
+        MobKey uses encrypted <strong>HTTPS / WSS</strong> and <strong>Web Bluetooth</strong>.
+        Download the local root certificate created on your PC so Android Chrome trusts your PC without security warnings.
+      </p>
+      <a class="btn btn-primary" href="/ca.crt" download="mobkey-ca.crt" id="btn-download-ca">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"/>
+          <path d="m7 10 5 5 5-5"/>
+          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        </svg>
+        Download MobKey Root CA (/ca.crt)
+      </a>
+    </section>
+
+    <section class="card">
+      <span class="step-badge">Step 2 — Install on Android</span>
+      <h2>Install CA Certificate in Android Settings</h2>
+      <ol class="steps">
+        <li>Tap <strong>Download MobKey Root CA (/ca.crt)</strong> above to save <code>mobkey-ca.crt</code>.</li>
+        <li>Open Android <strong>Settings</strong> &rarr; <strong>Security &amp; privacy</strong> &rarr; <strong>More security settings</strong> &rarr; <strong>Encryption &amp; credentials</strong> &rarr; <strong>Install a certificate</strong> &rarr; <strong>CA certificate</strong>.<br><small>(On Samsung: <em>Security and privacy &rarr; Other security settings &rarr; Install from device storage &rarr; CA certificate</em>. Or search Settings for <code>CA certificate</code>.)</small></li>
+        <li>Tap <strong>Install anyway</strong>, unlock with your phone PIN/biometrics, and select <code>mobkey-ca.crt</code> from Downloads.</li>
+        <li>If Chrome was already open, force-close and reopen Chrome so it reloads the newly trusted certificate.</li>
+      </ol>
+      <div class="tip">
+        Tip: You only need to install this CA once per PC. Afterward, Chrome lets you install MobKey as a standalone home-screen PWA that also works offline over Bluetooth!
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="step-badge">Step 3 — Launch App</span>
+      <h2>Open MobKey HTTPS App</h2>
+      <div class="meta-line" id="host-meta">Detecting PC network addresses...</div>
+      <div class="chips" id="ip-chips" hidden></div>
+      <div class="host-row">
+        <input class="host-input" id="target-host" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-label="Target host or IP">
+        <input class="host-input" id="target-port" type="text" inputmode="numeric" style="max-width: 92px;" value="8443" aria-label="HTTPS port">
+      </div>
+      <a class="btn btn-success" id="btn-open-app" href="https://localhost:8443/">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17 17 7"/>
+          <path d="M8 7h9v9"/>
+        </svg>
+        <span id="btn-open-app-label">Open MobKey App</span>
+      </a>
+      <div class="url-preview" id="url-preview">https://localhost:8443/</div>
+    </section>
+
+    <section class="card">
+      <span class="step-badge">Step 4 — Home Screen Shortcut</span>
+      <h2>Step 4 — Create Home Screen Shortcut</h2>
+      <p>
+        This setup page runs over local <strong>HTTP (<code>:8440/setup</code>)</strong> so you can download the CA certificate first.
+        Home screen PWA installation requires the trusted <strong>HTTPS</strong> app.
+      </p>
+      <ol class="steps">
+        <li>Tap <strong>Open MobKey App</strong> in Step 3 above to launch the HTTPS app (<code>https://...:8443/</code>).</li>
+        <li>Inside MobKey, tap the <strong>Home Screen Shortcut / Install</strong> button in the top bar (or Connect screen / Settings drawer) for 1-tap installation.</li>
+        <li>If your browser doesn't show a 1-tap prompt, tap Chrome's <strong>&#8942;</strong> menu &rarr; <strong>Add to home screen</strong> or <strong>Install app</strong>.</li>
+      </ol>
+      <div class="tip tip-info">
+        Once pinned, MobKey launches full-screen without browser bars and stays cached offline for Bluetooth mode.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const hostInput = document.getElementById('target-host');
+      const portInput = document.getElementById('target-port');
+      const openBtn = document.getElementById('btn-open-app');
+      const openBtnLabel = document.getElementById('btn-open-app-label');
+      const previewEl = document.getElementById('url-preview');
+      const metaEl = document.getElementById('host-meta');
+      const chipsEl = document.getElementById('ip-chips');
+
+      const initialHost = location.hostname || 'localhost';
+      hostInput.value = initialHost;
+
+      function updateTargetUrl() {
+        const rawHost = (hostInput.value || initialHost).trim();
+        const rawPort = (portInput.value || '8443').trim().replace(/[^0-9]/g, '') || '8443';
+        const formattedHost = rawHost.includes(':') && !rawHost.startsWith('[') ? `[${rawHost}]` : rawHost;
+        const url = `https://${formattedHost}:${rawPort}/`;
+        openBtn.href = url;
+        if (openBtnLabel) {
+          openBtnLabel.textContent = `Open MobKey (${formattedHost}:${rawPort})`;
+        } else {
+          openBtn.textContent = `Open MobKey (${formattedHost}:${rawPort})`;
+        }
+        previewEl.textContent = url;
+
+        for (const chip of chipsEl.querySelectorAll('.chip')) {
+          chip.classList.toggle('active', chip.dataset.host === rawHost);
+        }
+      }
+
+      hostInput.addEventListener('input', updateTargetUrl);
+      portInput.addEventListener('input', updateTargetUrl);
+      updateTargetUrl();
+
+      function normalizeIps(data) {
+        const candidates = data?.interfaces || data?.ips || data?.addresses || data?.endpoints || data?.ipv4 || [];
+        const result = [];
+        for (const item of candidates) {
+          if (typeof item === 'string' && item.trim()) {
+            result.push({ host: item.trim(), label: item.trim() });
+          } else if (item && typeof item === 'object') {
+            const ip = item.ip || item.address || item.host;
+            if (ip) {
+              const tag = item.kind || item.name || item.interface || item.iface || '';
+              result.push({ host: String(ip).trim(), label: tag ? `${ip} (${tag})` : String(ip).trim() });
+            }
+          }
+        }
+        return result;
+      }
+
+      fetch('/api/info', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) {
+            metaEl.textContent = `Using current host: ${initialHost}`;
+            return;
+          }
+          const httpsPort = data.httpsPort || data.ports?.https || 8443;
+          portInput.value = String(httpsPort);
+
+          const pcName = data.hostname || '';
+          const ips = normalizeIps(data);
+          metaEl.textContent = pcName
+            ? `PC: ${pcName} — tap an address or verify below:`
+            : 'Select a PC address or verify below:';
+
+          if (ips.length > 0) {
+            chipsEl.hidden = false;
+            chipsEl.innerHTML = '';
+            for (const entry of ips) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'chip';
+              btn.dataset.host = entry.host;
+              btn.textContent = entry.label;
+              btn.addEventListener('click', () => {
+                hostInput.value = entry.host;
+                updateTargetUrl();
+              });
+              chipsEl.appendChild(btn);
+            }
+            if (pcName) {
+              const mdnsHost = pcName.endsWith('.local') ? pcName : `${pcName}.local`;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'chip';
+              btn.dataset.host = mdnsHost;
+              btn.textContent = mdnsHost;
+              btn.addEventListener('click', () => {
+                hostInput.value = mdnsHost;
+                updateTargetUrl();
+              });
+              chipsEl.appendChild(btn);
+            }
+            if ((!location.hostname || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && ips[0]) {
+              hostInput.value = ips[0].host;
+            }
+          }
+          updateTargetUrl();
+        })
+        .catch(() => {
+          metaEl.textContent = `Using current host: ${initialHost}`;
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+name: CI Build & Self-Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify JavaScript syntax
+        shell: pwsh
+        run: |
+          node --check web/sw.js
+          Get-ChildItem web/js/*.js | ForEach-Object { node --check $_.FullName }
+
+      - name: Verify web manifest and HTML views
+        shell: pwsh
+        run: |
+          @'
+          const fs = require('fs');
+          const html = fs.readFileSync('web/index.html', 'utf8');
+          const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+          const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+          if (dupes.length) throw new Error('Duplicate IDs: ' + dupes.join(', '));
+          const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
+          for (const t of tabs) {
+            if (!ids.includes('kb-view-' + t)) throw new Error('Missing view for tab: ' + t);
+          }
+          const manifest = JSON.parse(fs.readFileSync('web/manifest.webmanifest', 'utf8'));
+          if (!Array.isArray(manifest.icons) || manifest.icons.length === 0) {
+            throw new Error('Manifest icons missing');
+          }
+          console.log('WEB_ASSETS_OK tabs=' + tabs.join(','));
+          '@ | node -
+
+      - name: Build single portable MobKey.exe
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+
+      - name: Run MobKey --self-test
+        shell: pwsh
+        run: |
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = (Resolve-Path '.\MobKey.exe').Path
+          $psi.Arguments = '--self-test'
+          $psi.RedirectStandardOutput = $true
+          $psi.RedirectStandardError = $true
+          $psi.UseShellExecute = $false
+          $p = [System.Diagnostics.Process]::Start($psi)
+          $out = $p.StandardOutput.ReadToEnd()
+          $err = $p.StandardError.ReadToEnd()
+          $p.WaitForExit()
+          Write-Output $out
+          if ($err) { Write-Error $err }
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+
+      - name: Upload MobKey.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MobKey-windows-portable
+          path: MobKey.exe

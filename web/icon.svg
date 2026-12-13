@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#1e293b" stroke-width="6"/>
+  <!-- Outer trackpad frame -->
+  <rect x="96" y="108" width="320" height="296" rx="40" fill="#111c33" stroke="url(#accent)" stroke-width="14"/>
+  <!-- Divider for physical mouse buttons -->
+  <line x1="104" y1="336" x2="408" y2="336" stroke="#334155" stroke-width="8"/>
+  <line x1="256" y1="336" x2="256" y2="398" stroke="#334155" stroke-width="8"/>
+  <!-- Key / Wireless wave dot motif -->
+  <circle cx="176" cy="178" r="14" fill="#38bdf8" opacity="0.9"/>
+  <rect x="210" y="166" width="126" height="24" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="4" opacity="0.85"/>
+  <!-- Pointer cursor -->
+  <path d="M234 218 L234 304 L259 282 L278 318 L296 308 L277 273 L309 273 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/>
+</svg>
