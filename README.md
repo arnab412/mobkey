@@ -5,6 +5,7 @@
 <br/><br/>
 
 [![Release](https://img.shields.io/github/v/release/arnab412/mobkey?style=for-the-badge&color=38bdf8&label=Download%20MobKey.exe)](https://github.com/arnab412/mobkey/releases/latest)
+[![Official Website](https://img.shields.io/badge/Website-arnab412.github.io%2Fmobkey-2e7d5b?style=for-the-badge)](https://arnab412.github.io/mobkey/)
 [![Platform](https://img.shields.io/badge/Host%20PC-Windows%2010%20%2F%2011-0284c7?style=for-the-badge&logo=windows)](https://github.com/arnab412/mobkey)
 [![Mobile](https://img.shields.io/badge/Mobile%20Client-Android%20Chrome%20PWA-10b981?style=for-the-badge&logo=android)](https://github.com/arnab412/mobkey)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-8b5cf6?style=for-the-badge)](CONTRIBUTING.md)
@@ -13,6 +14,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge)](LICENSE)
 
 *Turn your Android phone into an encrypted wireless touchpad, mouse, and multifunction PC keyboard for Windows — over Wi-Fi or Bluetooth — inside a single portable `MobKey.exe`.*
+
+🌐 **[Visit Official MobKey Website & Setup Guide](https://arnab412.github.io/mobkey/)** · ⬇️ **[Download Latest Release](https://github.com/arnab412/mobkey/releases/latest)**
 
 </div>
 
