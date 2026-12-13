@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://arnab412.github.io/mobkey/</loc>
     <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://arnab412.github.io/mobkey/mobkey-hero.png</image:loc>
+      <image:title>MobKey Wireless Touchpad and Keyboard for Windows</image:title>
+      <image:caption>Control Windows 10 and 11 from Android Chrome over Wi-Fi and Bluetooth using MobKey.exe</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://arnab412.github.io/mobkey/mobkey-ui-showcase.png</image:loc>
+      <image:title>MobKey Mobile Touchpad UI Showcase</image:title>
+      <image:caption>Top-mounted Nav, Multi, and side-by-side 123 Numpad keyboard tabs over wireless trackpad</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://arnab412.github.io/mobkey/mobkey-tutorial-flow.png</image:loc>
+      <image:title>MobKey 4-Step Quick Setup Flow</image:title>
+      <image:caption>Run MobKey.exe, scan QR code, trust local CA certificate once, and install PWA Home Screen shortcut</image:caption>
+    </image:image>
   </url>
 </urlset>
