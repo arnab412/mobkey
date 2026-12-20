@@ -50,6 +50,14 @@
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
           </svg>
         </button>
+        <button type="button" class="icon-btn" id="btn-toggle-joystick" title="Game Joystick Mode" aria-pressed="false" aria-label="Toggle Game Joystick Mode">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"/>
+            <path d="M6 12h4M8 10v4"/>
+            <circle cx="15.5" cy="10.5" r="1" fill="currentColor" stroke="none"/>
+            <circle cx="17.5" cy="13" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
         <button type="button" class="icon-btn active" id="btn-toggle-kb" title="Toggle Keyboard" aria-pressed="true" aria-label="Toggle Keyboard Panel">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="5" width="20" height="14" rx="2"/>
@@ -311,6 +319,85 @@
           <button type="button" class="mouse-btn" id="btn-mouse-left" data-btn="0">Left</button>
           <button type="button" class="mouse-btn mouse-btn-mid" id="btn-mouse-mid" data-btn="2">Mid</button>
           <button type="button" class="mouse-btn" id="btn-mouse-right" data-btn="1">Right</button>
+        </div>
+      </section>
+
+      <!-- Game Joystick Mode Deck -->
+      <section class="joystick-deck" id="joystick-deck" aria-label="Game Joystick" hidden>
+        <div class="joy-topbar">
+          <div class="segmented joy-mode-seg" role="tablist" aria-label="Joystick output mode">
+            <button type="button" class="seg-btn active" id="btn-joy-mode-kbm" data-joy-mode="kbm" role="tab" aria-selected="true">KB / Mouse</button>
+            <button type="button" class="seg-btn" id="btn-joy-mode-xbox" data-joy-mode="xbox" role="tab" aria-selected="false">Xbox 360</button>
+          </div>
+          <a class="joy-driver-pill" id="joy-driver-pill" href="https://github.com/nefarius/ViGEmBus/releases" target="_blank" rel="noopener" hidden>
+            ViGEmBus needed
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm joy-cfg-btn" id="btn-joystick-config">
+            Bindings
+          </button>
+        </div>
+
+        <div class="joy-shoulders">
+          <div class="joy-shoulder-pair">
+            <button type="button" class="joy-btn joy-trigger" data-pad-btn="LT">LT</button>
+            <button type="button" class="joy-btn joy-bumper" data-pad-btn="LB">LB</button>
+          </div>
+          <div class="joy-center-btns">
+            <button type="button" class="joy-btn joy-meta" data-pad-btn="BACK" title="Back / Tab">Back</button>
+            <button type="button" class="joy-btn joy-meta" data-pad-btn="START" title="Start / Esc">Start</button>
+          </div>
+          <div class="joy-shoulder-pair">
+            <button type="button" class="joy-btn joy-bumper" data-pad-btn="RB">RB</button>
+            <button type="button" class="joy-btn joy-trigger" data-pad-btn="RT">RT</button>
+          </div>
+        </div>
+
+        <div class="joy-main">
+          <!-- Left Side: Left Stick + D-Pad -->
+          <div class="joy-side joy-side-left">
+            <div class="joy-stick-wrap">
+              <div class="joy-stick-well" id="joy-left-stick" aria-label="Left Analog Stick">
+                <div class="joy-stick-cross" aria-hidden="true"></div>
+                <div class="joy-stick-knob" id="joy-left-knob"></div>
+              </div>
+              <button type="button" class="joy-btn joy-l3r3" data-pad-btn="L3">L3</button>
+            </div>
+
+            <div class="joy-dpad" aria-label="D-Pad">
+              <div class="joy-dpad-empty"></div>
+              <button type="button" class="joy-btn joy-dpad-btn" data-pad-btn="DPAD_UP" aria-label="D-Pad Up">&#9650;</button>
+              <div class="joy-dpad-empty"></div>
+              <button type="button" class="joy-btn joy-dpad-btn" data-pad-btn="DPAD_LEFT" aria-label="D-Pad Left">&#9664;</button>
+              <div class="joy-dpad-center"></div>
+              <button type="button" class="joy-btn joy-dpad-btn" data-pad-btn="DPAD_RIGHT" aria-label="D-Pad Right">&#9654;</button>
+              <div class="joy-dpad-empty"></div>
+              <button type="button" class="joy-btn joy-dpad-btn" data-pad-btn="DPAD_DOWN" aria-label="D-Pad Down">&#9660;</button>
+              <div class="joy-dpad-empty"></div>
+            </div>
+          </div>
+
+          <!-- Right Side: ABXY + Right Stick -->
+          <div class="joy-side joy-side-right">
+            <div class="joy-abxy" aria-label="Face buttons">
+              <div class="joy-dpad-empty"></div>
+              <button type="button" class="joy-btn joy-face joy-y" data-pad-btn="Y">Y</button>
+              <div class="joy-dpad-empty"></div>
+              <button type="button" class="joy-btn joy-face joy-x" data-pad-btn="X">X</button>
+              <div class="joy-dpad-empty"></div>
+              <button type="button" class="joy-btn joy-face joy-b" data-pad-btn="B">B</button>
+              <div class="joy-dpad-empty"></div>
+              <button type="button" class="joy-btn joy-face joy-a" data-pad-btn="A">A</button>
+              <div class="joy-dpad-empty"></div>
+            </div>
+
+            <div class="joy-stick-wrap">
+              <div class="joy-stick-well" id="joy-right-stick" aria-label="Right Analog Stick">
+                <div class="joy-stick-cross" aria-hidden="true"></div>
+                <div class="joy-stick-knob" id="joy-right-knob"></div>
+              </div>
+              <button type="button" class="joy-btn joy-l3r3" data-pad-btn="R3">R3</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -602,6 +689,59 @@
       </p>
 
       <button type="button" class="btn btn-secondary btn-block" id="btn-shortcut-dismiss">Close</button>
+    </div>
+  </div>
+
+  <!-- Joystick Bindings & Settings Modal -->
+  <div class="modal-backdrop" id="joystick-modal" role="dialog" aria-modal="true" aria-labelledby="joystick-modal-title" hidden>
+    <div class="modal-card joy-modal-card">
+      <div class="modal-header">
+        <div class="modal-brand">
+          <div>
+            <h1 id="joystick-modal-title">Joystick Settings</h1>
+            <p class="modal-sub">Sticks, deadzone &amp; KB/Mouse keybindings</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-joystick-modal" aria-label="Close joystick settings">&times;</button>
+      </div>
+
+      <div class="joy-modal-body">
+        <div class="joy-cfg-row">
+          <label for="joy-cfg-left-stick">Left Stick (KB Mode)</label>
+          <select id="joy-cfg-left-stick" class="joy-select">
+            <option value="wasd">WASD</option>
+            <option value="arrows">Arrow Keys</option>
+          </select>
+        </div>
+
+        <div class="joy-cfg-row">
+          <label for="joy-cfg-right-stick">Right Stick (KB Mode)</label>
+          <select id="joy-cfg-right-stick" class="joy-select">
+            <option value="mouse">Mouse Aim</option>
+            <option value="arrows">Arrow Keys</option>
+          </select>
+        </div>
+
+        <label class="slider-row" for="joy-cfg-deadzone">
+          <span>Stick Deadzone</span>
+          <span class="slider-val" id="joy-val-deadzone">15%</span>
+        </label>
+        <input type="range" id="joy-cfg-deadzone" min="5" max="40" step="1" value="15">
+
+        <label class="slider-row" for="joy-cfg-aim-speed">
+          <span>Right Stick Aim Speed</span>
+          <span class="slider-val" id="joy-val-aim-speed">16</span>
+        </label>
+        <input type="range" id="joy-cfg-aim-speed" min="4" max="40" step="1" value="16">
+
+        <div class="drawer-group-title" style="margin-top: 12px;">Button Bindings (KB / Mouse Mode)</div>
+        <div class="joy-bindings-grid" id="joy-bindings-grid"></div>
+      </div>
+
+      <div class="pin-actions" style="margin-top: 12px;">
+        <button type="button" class="btn btn-secondary" id="btn-joy-reset-bindings">Reset Defaults</button>
+        <button type="button" class="btn btn-primary" id="btn-joy-done">Done</button>
+      </div>
     </div>
   </div>
 

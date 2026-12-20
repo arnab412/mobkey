@@ -77,9 +77,13 @@ namespace MobKeyCompanion
             _webServer.ClientsChanged += () => NotifyUiRefresh();
             _webServer.AuthenticatedClientDisconnected += () =>
             {
-                if (AutoRotatePinOnDisconnect && GetConnectedClients().Count == 0)
+                if (GetConnectedClients().Count == 0)
                 {
-                    _security.RotatePin();
+                    ViGEmGamepad.Unplug();
+                    if (AutoRotatePinOnDisconnect)
+                    {
+                        _security.RotatePin();
+                    }
                 }
                 NotifyUiRefresh();
             };

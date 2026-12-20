@@ -2,6 +2,7 @@ import { AUTH_STATUS, WsTransport, buildWssUrl, bytesToHex, hexToBytes } from '.
 import { BleTransport } from './transport-ble.js';
 import { TrackpadController } from './trackpad.js';
 import { KeyboardController } from './keyboard.js';
+import { JoystickController, KEY_CHOICES } from './joystick.js';
 
 const SETTINGS_KEY = 'mobkey.settings.v1';
 const ENDPOINT_KEY = 'mobkey.endpoint.v1';
@@ -23,6 +24,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   wakeLock: true,
   autoConnect: true,
   keyboardOpen: true,
+  joystickMode: false,
   fnOpen: false
 });
 
@@ -50,6 +52,7 @@ function loadSettings() {
       wakeLock: typeof parsed.wakeLock === 'boolean' ? parsed.wakeLock : DEFAULT_SETTINGS.wakeLock,
       autoConnect: typeof parsed.autoConnect === 'boolean' ? parsed.autoConnect : DEFAULT_SETTINGS.autoConnect,
       keyboardOpen: typeof parsed.keyboardOpen === 'boolean' ? parsed.keyboardOpen : DEFAULT_SETTINGS.keyboardOpen,
+      joystickMode: typeof parsed.joystickMode === 'boolean' ? parsed.joystickMode : DEFAULT_SETTINGS.joystickMode,
       fnOpen: typeof parsed.fnOpen === 'boolean' ? parsed.fnOpen : fnOpenFallback
     };
   } catch {
@@ -209,11 +212,34 @@ class MobKeyApp {
       statusText: document.getElementById('status-text'),
       pingBadge: document.getElementById('ping-badge'),
       btnWakeLock: document.getElementById('btn-wakelock'),
+      btnToggleJoystick: document.getElementById('btn-toggle-joystick'),
       btnToggleKb: document.getElementById('btn-toggle-kb'),
       btnInstallShortcut: document.getElementById('btn-install-shortcut'),
       btnSettings: document.getElementById('btn-settings'),
 
+      trackpadSection: document.querySelector('.trackpad-section'),
       trackpadSurface: document.getElementById('trackpad-surface'),
+      joystickDeck: document.getElementById('joystick-deck'),
+      joyLeftStick: document.getElementById('joy-left-stick'),
+      joyLeftKnob: document.getElementById('joy-left-knob'),
+      joyRightStick: document.getElementById('joy-right-stick'),
+      joyRightKnob: document.getElementById('joy-right-knob'),
+      joyButtons: Array.from(document.querySelectorAll('[data-pad-btn]')),
+      btnJoyModeKbm: document.getElementById('btn-joy-mode-kbm'),
+      btnJoyModeXbox: document.getElementById('btn-joy-mode-xbox'),
+      joyDriverPill: document.getElementById('joy-driver-pill'),
+      btnJoystickConfig: document.getElementById('btn-joystick-config'),
+      joystickModal: document.getElementById('joystick-modal'),
+      btnCloseJoystickModal: document.getElementById('btn-close-joystick-modal'),
+      joyCfgLeftStick: document.getElementById('joy-cfg-left-stick'),
+      joyCfgRightStick: document.getElementById('joy-cfg-right-stick'),
+      joyCfgDeadzone: document.getElementById('joy-cfg-deadzone'),
+      joyValDeadzone: document.getElementById('joy-val-deadzone'),
+      joyCfgAimSpeed: document.getElementById('joy-cfg-aim-speed'),
+      joyValAimSpeed: document.getElementById('joy-val-aim-speed'),
+      joyBindingsGrid: document.getElementById('joy-bindings-grid'),
+      btnJoyResetBindings: document.getElementById('btn-joy-reset-bindings'),
+      btnJoyDone: document.getElementById('btn-joy-done'),
       touchRipple: document.getElementById('touch-ripple'),
       dragBadge: document.getElementById('drag-badge'),
       lockedBanner: document.getElementById('locked-banner'),
@@ -326,6 +352,19 @@ class MobKeyApp {
       isAuthenticated: () => this.authenticated,
       vibrate: (ms) => this.vibrate(ms)
     });
+
+    this.joystick = new JoystickController({
+      deck: this.el.joystickDeck,
+      leftStickEl: this.el.joyLeftStick,
+      leftKnobEl: this.el.joyLeftKnob,
+      rightStickEl: this.el.joyRightStick,
+      rightKnobEl: this.el.joyRightKnob,
+      buttons: this.el.joyButtons,
+      getTransport: () => this.transport,
+      isAuthenticated: () => this.authenticated,
+      vibrate: (ms) => this.vibrate(ms),
+      onConfigChange: (cfg, vigem) => this._syncJoystickUi(cfg, vigem)
+    });
   }
 
   _bindUi() {
@@ -333,11 +372,68 @@ class MobKeyApp {
     this.el.btnBannerConnect.addEventListener('click', () => this.openConnectModal());
     this.el.btnCloseModal.addEventListener('click', () => this.closeConnectModal());
 
+    this.el.btnToggleJoystick?.addEventListener('click', () => {
+      this.settings.joystickMode = !this.settings.joystickMode;
+      saveSettings(this.settings);
+      this._applyKeyboardVisibility();
+      this.vibrate(8);
+    });
+
     this.el.btnToggleKb.addEventListener('click', () => {
-      this.settings.keyboardOpen = !this.settings.keyboardOpen;
+      if (this.settings.joystickMode) {
+        this.settings.joystickMode = false;
+        this.settings.keyboardOpen = true;
+      } else {
+        this.settings.keyboardOpen = !this.settings.keyboardOpen;
+      }
       saveSettings(this.settings);
       this._applyKeyboardVisibility();
       this.vibrate(6);
+    });
+
+    this.el.btnJoyModeKbm?.addEventListener('click', () => {
+      this.joystick.setMode('kbm');
+      this.vibrate(6);
+    });
+    this.el.btnJoyModeXbox?.addEventListener('click', () => {
+      this.joystick.setMode('xbox');
+      this.vibrate(6);
+    });
+    this.el.btnJoystickConfig?.addEventListener('click', () => {
+      this._renderJoystickBindingsModal();
+      if (this.el.joystickModal) this.el.joystickModal.hidden = false;
+    });
+    this.el.btnCloseJoystickModal?.addEventListener('click', () => {
+      if (this.el.joystickModal) this.el.joystickModal.hidden = true;
+    });
+    this.el.btnJoyDone?.addEventListener('click', () => {
+      if (this.el.joystickModal) this.el.joystickModal.hidden = true;
+    });
+    this.el.joystickModal?.addEventListener('click', (e) => {
+      if (e.target === this.el.joystickModal) {
+        this.el.joystickModal.hidden = true;
+      }
+    });
+    this.el.joyCfgLeftStick?.addEventListener('change', (e) => {
+      this.joystick.updateConfig({ leftStickMode: e.target.value });
+    });
+    this.el.joyCfgRightStick?.addEventListener('change', (e) => {
+      this.joystick.updateConfig({ rightStickMode: e.target.value });
+    });
+    this.el.joyCfgDeadzone?.addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      if (this.el.joyValDeadzone) this.el.joyValDeadzone.textContent = `${pct}%`;
+      this.joystick.updateConfig({ deadzone: pct / 100 });
+    });
+    this.el.joyCfgAimSpeed?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      if (this.el.joyValAimSpeed) this.el.joyValAimSpeed.textContent = String(val);
+      this.joystick.updateConfig({ aimSpeed: val });
+    });
+    this.el.btnJoyResetBindings?.addEventListener('click', () => {
+      this.joystick.resetBindings();
+      this._renderJoystickBindingsModal();
+      this.vibrate(10);
     });
 
     this.el.btnInstallShortcut?.addEventListener('click', () => this.triggerInstallOrShortcut());
@@ -569,14 +665,78 @@ class MobKeyApp {
       this.el.setAutoConnect.checked = this.settings.autoConnect;
     }
     this._applyKeyboardVisibility();
+    this._syncJoystickUi(this.joystick.config, this.joystick.vigemInstalled);
     this._updateWakeLockIcon();
   }
 
   _applyKeyboardVisibility() {
-    const open = this.settings.keyboardOpen;
+    const joy = Boolean(this.settings.joystickMode);
+    const open = !joy && this.settings.keyboardOpen;
+    if (this.el.joystickDeck) this.el.joystickDeck.hidden = !joy;
+    if (this.el.trackpadSection) this.el.trackpadSection.hidden = joy;
     this.el.keyboardDock.hidden = !open;
     this.el.btnToggleKb.classList.toggle('active', open);
     this.el.btnToggleKb.setAttribute('aria-pressed', open ? 'true' : 'false');
+    if (this.el.btnToggleJoystick) {
+      this.el.btnToggleJoystick.classList.toggle('active', joy);
+      this.el.btnToggleJoystick.setAttribute('aria-pressed', joy ? 'true' : 'false');
+    }
+    this.joystick?.setActive(joy);
+  }
+
+  _syncJoystickUi(cfg, vigemInstalled) {
+    if (!cfg) return;
+    const isXbox = cfg.mode === 'xbox';
+    if (this.el.btnJoyModeKbm) {
+      this.el.btnJoyModeKbm.classList.toggle('active', !isXbox);
+      this.el.btnJoyModeKbm.setAttribute('aria-selected', !isXbox ? 'true' : 'false');
+    }
+    if (this.el.btnJoyModeXbox) {
+      this.el.btnJoyModeXbox.classList.toggle('active', isXbox);
+      this.el.btnJoyModeXbox.setAttribute('aria-selected', isXbox ? 'true' : 'false');
+    }
+    if (this.el.joyDriverPill) {
+      this.el.joyDriverPill.hidden = !(isXbox && vigemInstalled === false);
+    }
+  }
+
+  _renderJoystickBindingsModal() {
+    const cfg = this.joystick.config;
+    if (this.el.joyCfgLeftStick) this.el.joyCfgLeftStick.value = cfg.leftStickMode;
+    if (this.el.joyCfgRightStick) this.el.joyCfgRightStick.value = cfg.rightStickMode;
+    const dzPct = Math.round(cfg.deadzone * 100);
+    if (this.el.joyCfgDeadzone) this.el.joyCfgDeadzone.value = String(dzPct);
+    if (this.el.joyValDeadzone) this.el.joyValDeadzone.textContent = `${dzPct}%`;
+    if (this.el.joyCfgAimSpeed) this.el.joyCfgAimSpeed.value = String(cfg.aimSpeed);
+    if (this.el.joyValAimSpeed) this.el.joyValAimSpeed.textContent = String(cfg.aimSpeed);
+
+    const grid = this.el.joyBindingsGrid;
+    if (!grid) return;
+    grid.innerHTML = '';
+    const order = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'L3', 'R3', 'START', 'BACK', 'DPAD_UP', 'DPAD_DOWN', 'DPAD_LEFT', 'DPAD_RIGHT'];
+    for (const name of order) {
+      const row = document.createElement('div');
+      row.className = 'joy-bind-item';
+      const label = document.createElement('span');
+      label.className = 'joy-bind-label';
+      label.textContent = name.replace('DPAD_', 'D-');
+      const sel = document.createElement('select');
+      sel.className = 'joy-select';
+      for (const ch of KEY_CHOICES) {
+        const opt = document.createElement('option');
+        opt.value = ch.id;
+        opt.textContent = ch.label;
+        if (cfg.bindings[name] === ch.id) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener('change', (e) => {
+        const nextBindings = { ...this.joystick.config.bindings, [name]: e.target.value };
+        this.joystick.updateConfig({ bindings: nextBindings });
+      });
+      row.appendChild(label);
+      row.appendChild(sel);
+      grid.appendChild(row);
+    }
   }
 
   _isStandalone() {
@@ -771,6 +931,9 @@ class MobKeyApp {
       const res = await fetch('/api/info', { cache: 'no-store' });
       if (!res.ok) return;
       const info = await res.json();
+      if (typeof info?.vigemInstalled === 'boolean') {
+        this.joystick?.setVigemInstalled(info.vigemInstalled);
+      }
       const port = info?.httpsPort || 8443;
       const list = Array.isArray(info?.interfaces) ? info.interfaces : [];
 
@@ -1227,6 +1390,7 @@ class MobKeyApp {
       this._discoverEndpoints();
       this._startPingLoop();
       this._syncWakeLock();
+      this.joystick?.onAuthenticated();
       this.vibrate(15);
       return;
     }
@@ -1363,6 +1527,7 @@ class MobKeyApp {
     this._clearPinMemory();
     this.trackpad.reset();
     this.keyboard.reset();
+    this.joystick?.releaseAll();
 
     if (this.transport) {
       const t = this.transport;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mobkey-cache-v12';
+const CACHE_NAME = 'mobkey-cache-v13';
 
 const ASSETS = [
   './',
@@ -13,7 +13,8 @@ const ASSETS = [
   'js/transport-ws.js',
   'js/transport-ble.js',
   'js/trackpad.js',
-  'js/keyboard.js'
+  'js/keyboard.js',
+  'js/joystick.js'
 ];
 
 self.addEventListener('install', (event) => {

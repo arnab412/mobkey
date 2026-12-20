@@ -255,6 +255,7 @@ namespace MobKeyCompanion
                 // 5. MousePacer & Key Combination unit tests (no live SendInput)
                 VerifyMousePacer();
                 VerifyKeyCombinations();
+                VerifyGamepadPackets();
 
                 // 6. Embedded web assets & in-process LocalWebServer (HTTP/HTTPS/WSS/PIN) tests
                 VerifyEmbeddedWebAndLocalServer(tempDir, sec);
@@ -574,6 +575,56 @@ namespace MobKeyCompanion
                 InputInjector.TestMoveSink = null;
                 InputInjector.SetSmoothingPct(MousePacer.DefaultSmoothingPct);
                 InputInjector.ReleaseAllHeldInputs();
+            }
+        }
+
+        private static void VerifyGamepadPackets()
+        {
+            bool? lastEnable = null;
+            ushort gotButtons = 0;
+            byte gotLt = 0, gotRt = 0;
+            short gotLx = 0, gotLy = 0, gotRx = 0, gotRy = 0;
+            int reportCount = 0;
+
+            try
+            {
+                ViGEmGamepad.TestEnableSink = en => { lastEnable = en; };
+                ViGEmGamepad.TestReportSink = (btn, lt, rt, lx, ly, rx, ry) =>
+                {
+                    gotButtons = btn;
+                    gotLt = lt;
+                    gotRt = rt;
+                    gotLx = lx;
+                    gotLy = ly;
+                    gotRx = rx;
+                    gotRy = ry;
+                    reportCount++;
+                };
+
+                InputInjector.ExecutePacket(new byte[] { 0x09, 0x01 });
+                Assert(lastEnable == true, "0x09 enable packet failed");
+                InputInjector.ExecutePacket(new byte[] { 0x09, 0x00 });
+                Assert(lastEnable == false, "0x09 disable packet failed");
+
+                byte[] gpPkt = new byte[13];
+                gpPkt[0] = 0x08;
+                Buffer.BlockCopy(BitConverter.GetBytes((ushort)0x1401), 0, gpPkt, 1, 2); // A + LB + DPadUp
+                gpPkt[3] = 200; // LT
+                gpPkt[4] = 255; // RT
+                Buffer.BlockCopy(BitConverter.GetBytes((short)-16384), 0, gpPkt, 5, 2);
+                Buffer.BlockCopy(BitConverter.GetBytes((short)32767), 0, gpPkt, 7, 2);
+                Buffer.BlockCopy(BitConverter.GetBytes((short)12345), 0, gpPkt, 9, 2);
+                Buffer.BlockCopy(BitConverter.GetBytes((short)-32768), 0, gpPkt, 11, 2);
+                InputInjector.ExecutePacket(gpPkt);
+
+                Assert(reportCount == 1, "0x08 gamepad report must emit once");
+                Assert(gotButtons == 0x1401 && gotLt == 200 && gotRt == 255, "0x08 buttons/triggers mismatch");
+                Assert(gotLx == -16384 && gotLy == 32767 && gotRx == 12345 && gotRy == -32768, "0x08 thumbsticks mismatch");
+            }
+            finally
+            {
+                ViGEmGamepad.TestEnableSink = null;
+                ViGEmGamepad.TestReportSink = null;
             }
         }
 

@@ -344,6 +344,27 @@ namespace MobKeyCompanion
                         SetSmoothingPct(data[1]);
                     }
                     break;
+
+                case 0x08: // Gamepad state: [0x08, uint16 buttons, uint8 lt, uint8 rt, int16 lx, int16 ly, int16 rx, int16 ry]
+                    if (data.Length >= 13)
+                    {
+                        ushort buttons = BitConverter.ToUInt16(data, 1);
+                        byte lt = data[3];
+                        byte rt = data[4];
+                        short lx = BitConverter.ToInt16(data, 5);
+                        short ly = BitConverter.ToInt16(data, 7);
+                        short rx = BitConverter.ToInt16(data, 9);
+                        short ry = BitConverter.ToInt16(data, 11);
+                        ViGEmGamepad.SubmitReport(buttons, lt, rt, lx, ly, rx, ry);
+                    }
+                    break;
+
+                case 0x09: // Gamepad enable/disable: [0x09, uint8 enabled]
+                    if (data.Length >= 2)
+                    {
+                        ViGEmGamepad.SetEnabled(data[1] != 0);
+                    }
+                    break;
             }
         }
 
@@ -404,6 +425,7 @@ namespace MobKeyCompanion
 
         public static void Shutdown()
         {
+            ViGEmGamepad.Shutdown();
             Thread threadToJoin = null;
             lock (_pacerLock)
             {

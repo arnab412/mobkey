@@ -8,6 +8,8 @@ export const OPCODE = Object.freeze({
   TEXT: 0x05,
   SPECIAL: 0x06,
   CONFIG: 0x07,
+  GAMEPAD: 0x08,
+  GAMEPAD_ENABLE: 0x09,
   AUTH: 0x10,
   PING: 0x11,
   AUTH_TOKEN: 0x12,
@@ -74,6 +76,24 @@ export function encodeConfig(smoothingPct) {
   const n = Number(smoothingPct);
   const clamped = Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 55;
   return new Uint8Array([OPCODE.CONFIG, clamped]);
+}
+
+export function encodeGamepadState(buttons, lt, rt, lx, ly, rx, ry) {
+  const buf = new Uint8Array(13);
+  const view = new DataView(buf.buffer);
+  view.setUint8(0, OPCODE.GAMEPAD);
+  view.setUint16(1, buttons & 0xffff, true);
+  view.setUint8(3, Math.max(0, Math.min(255, Math.round(lt))) & 0xff);
+  view.setUint8(4, Math.max(0, Math.min(255, Math.round(rt))) & 0xff);
+  view.setInt16(5, clampInt16(lx), true);
+  view.setInt16(7, clampInt16(ly), true);
+  view.setInt16(9, clampInt16(rx), true);
+  view.setInt16(11, clampInt16(ry), true);
+  return buf;
+}
+
+export function encodeGamepadEnable(enabled) {
+  return new Uint8Array([OPCODE.GAMEPAD_ENABLE, enabled ? 1 : 0]);
 }
 
 export function encodePing(seq) {

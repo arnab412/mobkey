@@ -145,7 +145,8 @@ namespace MobKeyCompanion
                   .Append("\",\"ip\":\"").Append(EscapeJson(eps[i].IpAddress))
                   .Append("\",\"kind\":\"").Append(kind).Append("\"}");
             }
-            sb.Append("]}");
+            sb.Append("],\"vigemInstalled\":").Append(ViGEmGamepad.IsDriverInstalled() ? "true" : "false");
+            sb.Append('}');
             return sb.ToString();
         }
 
